@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
     name: "STContacts",
     platforms: [
-        .iOS(.v13)
+        .iOS(.v16)
     ],
     products: [
         .library(
@@ -14,13 +14,27 @@ let package = Package(
             targets: ["STContacts"]
         ),
     ],
+    dependencies: [
+        .package(name: "STBaseProject", path: "../STBaseProject")
+    ],
     targets: [
         .target(
             name: "STContacts",
+            dependencies: [
+                .product(name: "STBaseProject", package: "STBaseProject")
+            ],
             path: "Sources",
             resources: [
                 .process("PrivacyInfo.xcprivacy")
             ]
+        ),
+        .testTarget(
+            name: "STContactsTests",
+            dependencies: [
+                "STContacts",
+                .product(name: "STBaseProject", package: "STBaseProject")
+            ],
+            path: "Tests/STContactsTests"
         ),
     ],
     swiftLanguageVersions: [.v5]

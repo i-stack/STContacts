@@ -19,6 +19,20 @@ public final class STContactService: @unchecked Sendable {
         STContactPermissionStatus(CNContactStore.authorizationStatus(for: .contacts))
     }
 
+    public func requestPermission() async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            self.contactStore.requestAccess(for: .contacts) { granted, error in
+                if granted {
+                    continuation.resume()
+                } else if let error = error {
+                    continuation.resume(throwing: STContactError.fetchFailed(error))
+                } else {
+                    continuation.resume(throwing: STContactError.permissionDenied)
+                }
+            }
+        }
+    }
+
     public func requestPermissionAndFetch() async throws -> [STContact] {
         try await self.requestPermission()
         return try await self.fetchContacts()
@@ -34,20 +48,6 @@ public final class STContactService: @unchecked Sendable {
 extension STContactService: STContactServiceProtocol {}
 
 private extension STContactService {
-    func requestPermission() async throws {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            self.contactStore.requestAccess(for: .contacts) { granted, error in
-                if granted {
-                    continuation.resume()
-                } else if let error = error {
-                    continuation.resume(throwing: STContactError.fetchFailed(error))
-                } else {
-                    continuation.resume(throwing: STContactError.permissionDenied)
-                }
-            }
-        }
-    }
-
     func fetchContacts() async throws -> [STContact] {
         let store = self.contactStore
         let keys = self.keysToFetch
