@@ -1,13 +1,11 @@
 import Testing
-import STBaseProject
 @testable import STContacts
 
 @Suite struct STContactsPermissionTests {
 
     @MainActor
-    @Test func kindAndRequiredKeys() {
+    @Test func requiredKeys() {
         let permission = STContactsPermission()
-        #expect(permission.kind == .contacts)
         #expect(permission.requiredInfoPlistKeys == ["NSContactsUsageDescription"])
     }
 
